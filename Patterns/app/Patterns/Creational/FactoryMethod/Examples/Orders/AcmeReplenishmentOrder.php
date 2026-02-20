@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Patterns\Creational\FactoryMethod\Examples\Orders;
+
+use App\Patterns\Creational\FactoryMethod\Contracts\ReplenishmentOrder;
+
+final class AcmeReplenishmentOrder implements ReplenishmentOrder
+{
+    /** @var array<int, array{sku: string, quantity: int}> */
+    private array $items;
+
+    /**
+     * @param array<int, array{sku: string, quantity: int}> $items
+     */
+    public function __construct(array $items)
+    {
+        $this->items = $items;
+    }
+
+    public function getProviderCode(): string
+    {
+        return 'ACME';
+    }
+
+    public function getItems(): array
+    {
+        return $this->items;
+    }
+
+    public function toPayload(): array
+    {
+        return [
+            'provider' => $this->getProviderCode(),
+            'lines' => $this->items,
+            'format' => 'acme-v1',
+        ];
+    }
+}

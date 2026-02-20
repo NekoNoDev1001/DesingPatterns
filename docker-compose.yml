@@ -1,0 +1,42 @@
+name: desing-patterns-service
+
+services:
+  patterns-api:
+    container_name: patterns-api
+    build:
+      context: ./Patterns
+      dockerfile: dockerfile
+    volumes:
+      - .:/srv/www/patterns
+    ports:
+      - "${AUTH_PORT:-3001}:3000"
+
+    depends_on:
+      - patterns-db
+    networks:
+      - patterns-network
+
+  patterns-db:
+    container_name: patterns-db
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: patterns_user
+      POSTGRES_PASSWORD: patterns_password
+      POSTGRES_DB: patterns_db
+    ports:
+      - "5430:5432"
+    volumes:
+      - patterns_postgres_data:/var/lib/postgresql/data
+    networks:
+      - patterns-network
+
+# --- Definición de Volúmenes ---
+volumes:
+  patterns_postgres_data:
+    name: patterns_pg_data # Nombre explícito para encontrarlo fácil
+
+# --- Definición de Redes ---
+networks:
+  patterns-network:
+    driver: bridge
